@@ -1,0 +1,94 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam defaultFontName "SansSerif"
+skinparam defaultFontSize 11
+skinparam class {
+    BackgroundColor White
+    BorderColor Black
+    ArrowColor Black
+}
+
+' --- Перечисление и узлы ---
+enum Status {
+  EMPTY
+  USED
+  DELETED
+}
+
+class "Node (OpenHash)" as Node_OpenHash {
+  + status: Status
+  + val: string
+  + Node()
+}
+Node_OpenHash -right-> Status : status
+
+class "Node (Tree)" as Node_Tree {
+  + data: string
+  + height: int
+  + left: Node*
+  + right: Node*
+  + Node(val)
+}
+
+' --- Основные классы ---
+class OpenHash {
+  - sz, deleted, cap: size_t
+  - MIN_CAP, MAX_CAP: size_t
+  - MAX_LOAD: double = 0.7
+  --
+  + OpenHash(capacity = MIN_CAP)
+  + OpenHash(const OpenHash&)
+  + ~OpenHash()
+  + operator=(const OpenHash&)
+  + find(value): int
+  + contains(value): bool
+  + insert(value): bool
+  + erase(value): bool
+  + clear(), size(), capacity(), empty()
+  + read(): string
+  + hash_gbj2(key): size_t
+  + hash_h(key): size_t
+  + serialize_* / deserialize_*
+  + hash_step, probe, place, rehash
+}
+
+class Tree {
+  - root: Node*
+  - sz: size_t
+  --
+  + Tree()
+  + Tree(const Tree&)
+  + operator=(const Tree&)
+  + insert(data): bool
+  + erase(data): bool
+  + is_member(data): bool
+  + clear()
+  + size(), empty(), height(), is_avl()
+  + find(val): int
+  + read(), structure(), string()
+  + print(out)
+  + serialize_* / deserialize_*
+  + left_rotate, right_rotate, make_balance
+}
+
+class "namespace ser (serialize.h)" as ser {
+  + write_tag / read_tag
+  + write_size / read_size
+  + write_string / read_string
+  + write_int / read_int
+  + write_text_header / read_text_header
+  + write_text_string / read_text_string
+  + write_text_int / read_text_int
+}
+
+' --- Жесткое позиционирование для соответствия оригиналу ---
+Node_OpenHash -[hidden]right-> Status
+OpenHash -[hidden]down-> Tree
+
+' --- Связи ---
+OpenHash *-- Node_OpenHash : 1..*
+OpenHash ..> ser : <<use>>
+Tree *-- Node_Tree : 0..*
+Tree ..> ser : <<use>>
+
+@enduml

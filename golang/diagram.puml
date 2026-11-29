@@ -1,0 +1,167 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam defaultFontName "SansSerif"
+skinparam defaultFontSize 12
+skinparam class {
+    BackgroundColor White
+    BorderColor Black
+    ArrowColor Black
+}
+
+class Array {
+  - data: T*
+  - size: size_t
+  - cap: size_t
+  --
+  + Array()
+  + Array(capacity)
+  + Array(const Array&)
+  + operator=(const Array&)
+  + operator[](index)
+  + push_back(value)
+  + pop_back()
+  + insert(index, value)
+  + erase(index)
+  + clear()
+  + size()
+  + length()
+  + capacity()
+  + empty()
+  + serialize_text()
+  + deserialize_text()
+  + serialize_binary()
+  + deserialize_binary()
+}
+
+class Node_OneLinked {
+  + data: T
+  + next: Node*
+}
+
+class OneLinked {
+  - head: Node*
+  - size: size_t
+  --
+  + OneLinked()
+  + OneLinked(const OneLinked&)
+  + ~OneLinked()
+  + operator=(const OneLinked&)
+  + push_back(value)
+  + push_front(value)
+  + pop_back()
+  + pop_front()
+  + back()
+  + front()
+  + clear()
+  + size()
+  + empty()
+  + serialize_binary()
+  + deserialize_binary()
+  + serialize_text()
+  + deserialize_text()
+}
+
+class Node_Linked {
+  + data: T
+  + next: Node*
+  + prev: Node*
+}
+
+class Linked {
+  - head: Node*
+  - tail: Node*
+  - size: size_t
+  --
+  + Linked()
+  + Linked(const Linked&)
+  + ~Linked()
+  + operator=(const Linked&)
+  + push_back(value)
+  + push_front(value)
+  + pop_back()
+  + pop_front()
+  + back()
+  + front()
+  + clear()
+  + size()
+  + empty()
+  + serialize_binary()
+  + deserialize_binary()
+  + serialize_text()
+  + deserialize_text()
+}
+
+class Stack {
+  - head: Node*
+  - size: size_t
+  --
+  + Stack()
+  + Stack(const Stack&)
+  + ~Stack()
+  + operator=(const Stack&)
+  + push(value)
+  + pop()
+  + top()
+  + clear()
+  + size()
+  + empty()
+  + serialize_binary()
+  + deserialize_binary()
+  + serialize_text()
+  + deserialize_text()
+}
+
+class Queue {
+  - head: Node*
+  - tail: Node*
+  - size: size_t
+  --
+  + Queue()
+  + Queue(const Queue&)
+  + ~Queue()
+  + operator=(const Queue&)
+  + push(value)
+  + pop()
+  + front()
+  + back()
+  + clear()
+  + size()
+  + empty()
+  + serialize_binary()
+  + deserialize_binary()
+  + serialize_text()
+  + deserialize_text()
+}
+
+class "namespace ser (serialize.h)" as ser {
+  + write_tag / read_tag
+  + write_string / read_string
+  + write_int / read_int
+  + read_text_header
+  + write_text_header
+  + write_binary_header
+  + read_binary_header
+}
+
+' Связи композиции (владеет узлами)
+Array *-- Node_OneLinked : 0..*
+OneLinked *-- Node_OneLinked : 0..*
+Linked *-- Node_Linked : 0..*
+Stack *-- Node : 0..*
+Queue *-- Node : 0..*
+
+' Связи зависимости (используют функции сериализации)
+Array ..> ser : use
+OneLinked ..> ser : use
+Linked ..> ser : use
+Stack ..> ser : use
+Queue ..> ser : use
+
+' Чтобы диаграмма была аккуратной, расположим элементы в нужном порядке
+Array -[hidden]down-> OneLinked
+OneLinked -[hidden]right-> Linked
+Array -[hidden]right-> ser
+Stack -[hidden]up-> ser
+Queue -[hidden]up-> ser
+
+@enduml
